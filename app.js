@@ -9,11 +9,27 @@ const expressSanitizer = require('express-sanitizer')
 const app = express();
 
 //CONECTING DB// APP CONFI
-mongoose.connect('mongodb://127.0.0.1:27017/myBlog-DB', {
-    useNewUrlParser: true, 
-    useCreateIndex: true,
-    useFindAndModify: false
-  });
+
+async function connectDB() {
+  try {
+    await mongoose.connect("mongodb://mongo1:27017/blogDB", {
+      useNewUrlParser: true,
+      useUnifiedTopology: true
+    });
+
+    console.log("MongoDB connected");
+  } catch (err) {
+    console.log("MongoDB not ready, retrying...");
+    setTimeout(connectDB, 5000);
+  }
+}
+
+connectDB();
+// mongoose.connect('mongodb://127.0.0.1:27017/myBlog-DB', {
+//     useNewUrlParser: true, 
+//     useCreateIndex: true,
+//     useFindAndModify: false
+//   });
 app.use(bodyParser.urlencoded({extended:true}));
 app.use(expressSanitizer());
 app.set('view engine', 'ejs');
